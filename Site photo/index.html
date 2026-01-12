@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galerie Photo - Léandre</title>
+    <link href="https://fonts.googleapis.com/css2?family=Coolvetica:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Coolvetica', 'Arial', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* PAGE DE GARDE */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+            background-color: #000;
+        }
+
+        .hero-image {
+            width: 250px;
+            height: 444px;
+            object-fit: cover;
+            border: 2px solid #fff;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        .hero-image:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        /* GALERIE */
+        .gallery-section {
+            min-height: 100vh;
+            padding: 40px 20px;
+            background-color: #000;
+        }
+
+        .gallery-title {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            border: 1px solid #333;
+            transition: all 0.3s ease;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-zoom-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: rgba(0, 0, 0, 0.6);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .gallery-item:hover .gallery-zoom-icon {
+            opacity: 1;
+        }
+
+        /* MODAL LIGHTBOX */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: relative;
+            width: 90%;
+            height: 90%;
+            max-width: 1000px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-size: 40px;
+            cursor: pointer;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: #ccc;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 30px;
+            cursor: pointer;
+            padding: 20px;
+            color: #fff;
+            transition: color 0.3s ease;
+            user-select: none;
+        }
+
+        .modal-nav:hover {
+            color: #ccc;
+        }
+
+        .modal-prev {
+            left: 20px;
+        }
+
+        .modal-next {
+            right: 20px;
+        }
+
+        .modal-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        /* NAVIGATION */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            padding: 15px 20px;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            border-bottom: 1px solid #333;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #aaa;
+        }
+
+        body {
+            scroll-behavior: smooth;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .hero-image {
+                width: 200px;
+                height: 355px;
+            }
+
+            .modal-nav {
+                font-size: 24px;
+                padding: 15px;
+            }
+
+            nav {
+                gap: 20px;
+                font-size: 14px;
+            }
+
+            .gallery-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGATION -->
+    <nav>
+        <a onclick="scrollToSection('hero')">Accueil</a>
+        <a onclick="scrollToSection('gallery')">Galerie</a>
+    </nav>
+
+    <!-- PAGE DE GARDE -->
+    <section id="hero" class="hero">
+        <img src="photos/vertical1.JPG" alt="Photo 1" class="hero-image" onclick="openModal(0)">
+        <img src="photos/vertical2.JPG" alt="Photo 2" class="hero-image" onclick="openModal(1)">
+    </section>
+
+    <!-- GALERIE -->
+    <section id="gallery" class="gallery-section">
+        <h1 class="gallery-title">Galerie</h1>
+        <div class="gallery-container" id="galleryContainer">
+            <!-- Les images de la galerie seront générées par JavaScript -->
+        </div>
+    </section>
+
+    <!-- MODAL LIGHTBOX -->
+    <div id="lightboxModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <span class="modal-nav modal-prev" onclick="prevModal()">&#10094;</span>
+            <img id="modalImage" class="modal-image" src="" alt="">
+            <span class="modal-nav modal-next" onclick="nextModal()">&#10095;</span>
+            <div class="modal-counter">
+                <span id="currentImage">1</span> / <span id="totalImages">1</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIGURATION DES IMAGES
+        const heroImages = [
+            'photos/vertical1.JPG',
+            'photos/vertical2.JPG'
+        ];
+
+        const galleryImages = [
+            'photos/gallery1.jpg',
+            'photos/gallery2.jpg',
+            'photos/gallery3.jpg',
+            'photos/gallery4.jpg',
+            'photos/gallery5.jpg',
+            'photos/gallery6.jpg',
+            'photos/gallery7.jpg',
+            'photos/gallery8.jpg'
+        ];
+
+        let currentImageIndex = 0;
+        let allImages = [];
+
+        // INITIALISATION
+        function init() {
+            allImages = [...heroImages, ...galleryImages];
+            renderGallery();
+        }
+
+        // RENDU DE LA GALERIE
+        function renderGallery() {
+            const gallery = document.getElementById('galleryContainer');
+            galleryImages.forEach((img, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.onclick = () => openModal(heroImages.length + index);
+                item.innerHTML = `
+                    <img src="${img}" alt="Photo galerie ${index + 1}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22200%22%3E%3Crect fill=%22%23333%22 width=%22300%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22%23fff%22 text-anchor=%22middle%22 dy=%22.3em%22%3EImage manquante%3C/text%3E%3C/svg%3E'">
+                    <div class="gallery-zoom-icon">🔍</div>
+                `;
+                gallery.appendChild(item);
+            });
+
+            // Mise à jour du compteur
+            document.getElementById('totalImages').textContent = allImages.length;
+        }
+
+        // OUVERTURE DU MODAL
+        function openModal(index) {
+            currentImageIndex = index;
+            const modal = document.getElementById('lightboxModal');
+            const img = document.getElementById('modalImage');
+            img.src = allImages[index];
+            document.getElementById('currentImage').textContent = index + 1;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // FERMETURE DU MODAL
+        function closeModal() {
+            const modal = document.getElementById('lightboxModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // NAVIGATION PRÉCÉDENTE
+        function prevModal() {
+            currentImageIndex = (currentImageIndex - 1 + allImages.length) % allImages.length;
+            const img = document.getElementById('modalImage');
+            img.src = allImages[currentImageIndex];
+            document.getElementById('currentImage').textContent = currentImageIndex + 1;
+        }
+
+        // NAVIGATION SUIVANTE
+        function nextModal() {
+            currentImageIndex = (currentImageIndex + 1) % allImages.length;
+            const img = document.getElementById('modalImage');
+            img.src = allImages[currentImageIndex];
+            document.getElementById('currentImage').textContent = currentImageIndex + 1;
+        }
+
+        // SCROLL VERS SECTION
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // CLAVIER - NAVIGATION
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('lightboxModal').classList.contains('active')) {
+                if (e.key === 'ArrowLeft') prevModal();
+                if (e.key === 'ArrowRight') nextModal();
+                if (e.key === 'Escape') closeModal();
+            }
+        });
+
+        // DÉMARRAGE
+        init();
+    </script>
+</body>
+</html>
